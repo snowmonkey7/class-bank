@@ -24,7 +24,7 @@
     <form class="lock-box clay" id="lockForm" novalidate>
       <span class="lock-ic" id="lockIc"></span>
       <label for="pwd">輸入教師密碼</label>
-      <input id="pwd" type="password" inputmode="numeric" autocomplete="off" maxlength="8" autofocus>
+      <input id="pwd" type="password" inputmode="numeric" autocomplete="off" maxlength="10" autofocus>
       <p class="pin-error" id="pwdError" role="alert"></p>
       <button class="btn btn-primary wide" type="submit">進入教師端</button>
     </form>
@@ -76,8 +76,13 @@
                 <button type="button" class="chip" data-give="其他" data-n="3">+3</button>
               </div>
             </div>
-            <label class="field-lbl" for="otherNote">「其他」的說明（選填）</label>
+            <label class="field-lbl" for="otherNote">說明（選填，「其他」和自訂加卡會用到）</label>
             <input type="text" id="otherNote" class="field" placeholder="例如：作業全對">
+            <label class="field-lbl" for="addN">自訂加幾張（可輸入小數）</label>
+            <div class="deduct-row">
+              <input type="number" id="addN" class="field" min="0.01" step="0.01" placeholder="例如 0.5">
+              <button type="button" class="btn btn-primary" id="addBtn">新增</button>
+            </div>
           </div>
 
           <div class="clay panel">
@@ -85,9 +90,9 @@
             <form id="deductForm" class="deduct-form">
               <label class="field-lbl" for="deductReason">理由</label>
               <input type="text" id="deductReason" class="field" placeholder="例如：忘記帶作業" required>
-              <label class="field-lbl" for="deductN">扣幾張</label>
+              <label class="field-lbl" for="deductN">扣幾張（可輸入小數）</label>
               <div class="deduct-row">
-                <input type="number" id="deductN" class="field" min="0.01" step="0.01" placeholder="張數" required>
+                <input type="number" id="deductN" class="field" min="0.01" step="0.01" placeholder="例如 0.5 或 2" required>
                 <button type="submit" class="btn btn-red">扣除</button>
               </div>
             </form>
