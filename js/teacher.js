@@ -135,6 +135,20 @@ document.querySelectorAll("[data-give]").forEach((b) =>
   })
 );
 
+/* ---------- 自訂加卡（可小數） ---------- */
+$("addBtn").addEventListener("click", async () => {
+  const list = pickedStudents();
+  if (!list.length) return;
+  const n = round2($("addN").value);
+  if (!(n > 0)) return toast("請輸入要加幾張", "err");
+  const note = $("otherNote").value.trim();
+  const reason = note ? `新增：${note}` : "老師新增";
+  if (await apply(list.map((s) => ({ s, amount: n })), reason, "add")) {
+    toast(`${list.length} 位同學各 +${fmt(n)} 張（${reason}）`);
+    $("addN").value = ""; $("otherNote").value = "";
+  }
+});
+
 /* ---------- 扣除 ---------- */
 $("deductForm").addEventListener("submit", async (e) => {
   e.preventDefault();
