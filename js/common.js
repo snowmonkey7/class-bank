@@ -1,6 +1,6 @@
 // 共用設定與小工具
 
-const TEACHER_PASSWORD = "0424";
+const TEACHER_PASSWORD = "424019";
 
 // 四款卡片圖案
 const DESIGNS = {
