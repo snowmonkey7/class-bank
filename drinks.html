@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#B9763F">
+  <title>501的飲料點數</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root { --tea: #B9763F; --tea-deep: #7A4A22; --tea-soft: #F6E7D6; --milk: #FFF8EE; --boba: #3B2A22; }
+    body.drinks {
+      background:
+        radial-gradient(600px 420px at 95% -5%, rgba(185, 118, 63, .18), transparent 70%),
+        radial-gradient(700px 500px at -10% 40%, rgba(247, 163, 181, .16), transparent 70%),
+        var(--milk);
+      background-attachment: fixed;
+    }
+    .drinks .brand-name { color: var(--tea-deep); letter-spacing: .04em; }
+    .cup-logo { width: 46px; height: 56px; display: block; }
+
+    /* 規則看板：全頁最顯眼 */
+    .rules { margin: 12px 0 30px; padding: 26px 30px 28px; background: #fff; border-radius: 30px; border: 3px solid #fff; box-shadow: var(--clay); position: relative; overflow: hidden; }
+    .rules::before { content: ""; position: absolute; inset: 0 0 auto; height: 10px; background: repeating-linear-gradient(90deg, var(--tea) 0 18px, var(--pink) 18px 36px); }
+    .rules h1 { font-family: var(--hand); font-size: clamp(34px, 5.4vw, 52px); margin: 6px 0 4px; line-height: 1.15; color: var(--tea-deep); }
+    .rules .lead { margin: 0 0 18px; color: var(--ink-2); font-size: 18px; }
+    .rules .lead b { color: var(--tea-deep); font-family: var(--num); font-size: 22px; }
+    .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .rule { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 22px; background: var(--milk); }
+    .rule-no { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--tea-soft); color: var(--tea-deep); font-family: var(--num); font-weight: 800; font-size: 22px; }
+    .rule-text { font-size: clamp(19px, 2.6vw, 24px); font-weight: 700; line-height: 1.4; }
+    .rule-text small { display: block; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+    .rule-pts { font-family: var(--num); font-weight: 800; font-size: clamp(34px, 5vw, 46px); color: var(--red); line-height: 1; white-space: nowrap; text-align: right; }
+    .rule-pts small { display: block; font-family: var(--body); font-size: 14px; font-weight: 700; color: var(--red); }
+    .rule-4 { margin-top: 16px; padding: 18px 22px; border-radius: 22px; background: var(--red); color: #fff; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; box-shadow: 0 12px 22px -12px rgba(217, 71, 58, .9), inset 0 -5px 0 rgba(0, 0, 0, .12); }
+    .rule-4 .rule-no { background: rgba(255, 255, 255, .25); color: #fff; }
+    .rule-4 p { margin: 0; font-size: clamp(19px, 2.6vw, 24px); font-weight: 900; line-height: 1.45; }
+    .rule-4 q { quotes: "「" "」"; background: rgba(255, 255, 255, .2); padding: 0 6px; border-radius: 6px; }
+
+    /* 學生杯子 */
+    .cups { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+    .cup-btn { border: 0; background: #fff; border-radius: 24px; padding: 14px 10px 12px; box-shadow: var(--clay-sm); display: grid; justify-items: center; gap: 2px; transition: transform .18s var(--press); }
+    .cup-btn:hover { transform: translateY(-3px); }
+    .cup-btn:active { transform: scale(.97); }
+    .cup-svg { width: 64px; height: 84px; }
+    .cup-name { font-weight: 700; font-size: 18px; line-height: 1.3; }
+    .cup-seat { font-size: 13px; color: var(--ink-2); }
+    .cup-pts { font-family: var(--num); font-weight: 800; font-size: 30px; line-height: 1; color: var(--tea-deep); }
+    .cup-pts small { font-family: var(--body); font-size: 13px; color: var(--ink-2); font-weight: 500; margin-left: 2px; }
+    .cup-btn.mid .cup-pts { color: #C27A00; }
+    .cup-btn.low .cup-pts { color: var(--red); }
+
+    .rec-box { width: min(560px, 94vw); background: #fff; border-radius: 30px; border: 3px solid #fff; box-shadow: var(--clay); padding: 22px 24px 24px; }
+    .rec-head { display: flex; align-items: center; gap: 16px; }
+    .rec-head .cup-svg { width: 76px; height: 100px; }
+    .rec-name { font-family: var(--hand); font-size: 30px; font-weight: 700; margin: 0; }
+    .rec-pts { font-family: var(--num); font-weight: 800; font-size: 56px; line-height: 1; color: var(--tea-deep); margin: 0; }
+    .rec-pts small { font-family: var(--body); font-size: 18px; color: var(--ink-2); font-weight: 700; margin-left: 4px; }
+    .rec-box .entries { max-height: 48vh; margin-top: 14px; }
+    .rec-box .entry { background: var(--milk); }
+    .close-row { display: flex; justify-content: flex-end; }
+
+    /* 教師區 */
+    .teacher-zone { margin-top: 40px; }
+    .t-open { display: flex; justify-content: center; }
+    .t-panel h2 .h-ic.tea { background: var(--tea-soft); color: var(--tea-deep); }
+    .quick { display: grid; gap: 8px; }
+    .q-btn { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; text-align: left; min-height: 56px; padding: 10px 16px; border: 0; border-radius: 18px; background: var(--red-soft); color: #8E2A20; font-weight: 700; font-size: 17px; box-shadow: var(--clay-sm); transition: transform .15s var(--press); }
+    .q-btn:active { transform: translateY(2px); }
+    .q-btn b { font-family: var(--num); font-size: 26px; color: var(--red); }
+    .q-btn:hover { background: #FBD3CC; }
+    .reward-row { display: grid; grid-template-columns: 1fr 96px auto; gap: 8px; }
+    .reward-chips { display: flex; gap: 8px; margin-top: 8px; }
+    .reward-chips .chip { flex: 1; color: var(--croc-deep); background: var(--croc-soft); }
+    .reward-chips .chip.on { background: var(--croc); color: #fff; }
+    .pick .pk-bal { white-space: nowrap; }
+    .danger-zone { border: 3px dashed var(--red-soft); background: #fff; }
+    @media (max-width: 640px) {
+      .rules { padding: 22px 18px; }
+      .rule { grid-template-columns: auto 1fr; }
+      .rule-pts { grid-column: 2; text-align: left; }
+      .rule-pts small { display: inline; margin-left: 6px; }
+      .cups { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+      .reward-row { grid-template-columns: 1fr 80px; }
+      .reward-row .btn { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body class="drinks">
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <div class="brand"><span id="logo"></span><span class="brand-name">501的飲料點數</span></div>
+      <a class="pill-link" href="index.html">回一班銀行</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="rules" aria-labelledby="rulesTitle">
+      <h1 id="rulesTitle">飲料點數規則</h1>
+      <p class="lead">每個人一開始都有 <b>70</b> 點，最多也是 70 點。</p>
+      <ol class="rule-list">
+        <li class="rule"><span class="rule-no">1</span><span class="rule-text">罵人<small>包含髒話及不好聽的話</small></span><span class="rule-pts">−1<small>點</small></span></li>
+        <li class="rule"><span class="rule-no">2</span><span class="rule-text">打人</span><span class="rule-pts">−2<small>點</small></span></li>
+        <li class="rule"><span class="rule-no">3</span><span class="rule-text">原本在玩，但玩到翻臉，互相告狀對方罵人或打人<small>兩個人一起扣</small></span><span class="rule-pts">−1<small>點／人</small></span></li>
+      </ol>
+      <div class="rule-4">
+        <span class="rule-no">4</span>
+        <p>不要再問我：<q>這一句話可不可以說？</q><br>當你會問我，就代表你已經知道答案了！</p>
+      </div>
+    </section>
+
+    <h2 class="sec-title">大家的點數（點名字看紀錄）</h2>
+    <div class="cups" id="cups"><p class="empty">讀取中…</p></div>
+    <p id="demoNote" class="note" hidden>目前是試用模式：資料只存在這台裝置。</p>
+
+    <!-- 教師區 -->
+    <section class="teacher-zone" id="teacherZone">
+      <div class="t-open" id="tOpen"><button type="button" class="btn btn-soft" id="tOpenBtn"><span data-ic="lock"></span>老師管理點數</button></div>
+
+      <form class="lock-box clay" id="tLock" hidden novalidate>
+        <label for="tPwd">輸入教師密碼</label>
+        <input id="tPwd" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+        <p class="pin-error" id="tPwdErr" role="alert"></p>
+        <button class="btn btn-primary wide" type="submit">進入管理</button>
+      </form>
+
+      <div id="tApp" hidden>
+        <div class="ops-grid">
+          <div class="clay panel pick-panel">
+            <div class="panel-head">
+              <h2>選擇學生 <span class="count" id="selCount">已選 0 人</span></h2>
+              <div class="row-btns">
+                <button type="button" class="btn btn-soft sm" id="selAll">全選</button>
+                <button type="button" class="btn btn-soft sm" id="selNone">清除</button>
+              </div>
+            </div>
+            <div class="pick-grid" id="pickGrid"></div>
+          </div>
+
+          <div class="ops-side">
+            <div class="clay panel t-panel">
+              <h2><span class="h-ic red" data-ic="minus"></span>扣點</h2>
+              <div class="quick">
+                <button type="button" class="q-btn" data-reason="罵人" data-n="1">1. 罵人（含髒話、不好聽的話）<b>−1</b></button>
+                <button type="button" class="q-btn" data-reason="打人" data-n="2">2. 打人<b>−2</b></button>
+                <button type="button" class="q-btn" data-reason="玩到翻臉，互相告狀" data-n="1" data-pair="1">3. 玩到翻臉，互相告狀（選兩人）<b>−1</b></button>
+              </div>
+              <label class="field-lbl" for="customMinusReason">其他扣點</label>
+              <div class="reward-row">
+                <input type="text" id="customMinusReason" class="field" placeholder="理由">
+                <input type="number" id="customMinusN" class="field" min="1" step="1" placeholder="點數" aria-label="扣幾點">
+                <button type="button" class="btn btn-red" id="customMinus">扣點</button>
+              </div>
+            </div>
+
+            <div class="clay panel t-panel">
+              <h2><span class="h-ic green" data-ic="plus"></span>獎勵加點</h2>
+              <label class="field-lbl" for="rewardReason">獎勵理由</label>
+              <input type="text" id="rewardReason" class="field" placeholder="例如：主動道歉、幫忙勸架">
+              <div class="reward-chips" id="rewardChips">
+                <button type="button" class="chip" data-n="1">+1</button>
+                <button type="button" class="chip" data-n="2">+2</button>
+                <button type="button" class="chip" data-n="3">+3</button>
+                <button type="button" class="chip" data-n="5">+5</button>
+              </div>
+              <label class="field-lbl" for="rewardN">或自訂點數</label>
+              <div class="deduct-row">
+                <input type="number" id="rewardN" class="field" min="1" step="1" placeholder="點數">
+                <button type="button" class="btn btn-primary" id="rewardBtn">加點</button>
+              </div>
+              <p class="hint">最高 70 點，超過的部分不會加上去。</p>
+            </div>
+
+            <div class="clay panel">
+              <h2><span class="h-ic tea" data-ic="list"></span>紀錄</h2>
+              <div class="row-btns">
+                <button type="button" class="btn btn-soft sm" id="undoBtn"><span data-ic="undo"></span>復原上一筆</button>
+                <button type="button" class="btn btn-soft sm" id="exportBtn"><span data-ic="download"></span>匯出紀錄</button>
+              </div>
+              <ol class="entries" id="tLog" style="margin-top:12px;max-height:40vh"></ol>
+            </div>
+
+            <div class="clay panel danger-zone">
+              <h2>名單與重設</h2>
+              <div class="row-btns">
+                <button type="button" class="btn btn-soft sm" id="seedBtn">建立 501 名單（每人 70 點）</button>
+                <button type="button" class="btn btn-soft sm danger" id="resetBtn">全部重設為 70 點</button>
+                <button type="button" class="btn btn-soft sm" id="tLogout">離開管理</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="recDialog" class="sheet" aria-labelledby="recName">
+    <div class="rec-box">
+      <div class="close-row"><button type="button" class="back-btn" id="recClose">關閉</button></div>
+      <div class="rec-head">
+        <span id="recCup"></span>
+        <div><p class="rec-name" id="recName"></p><p class="rec-pts"><span id="recPts">0</span><small>點</small></p></div>
+      </div>
+      <ol class="entries" id="recList"></ol>
+    </div>
+  </dialog>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+  (() => {
+    const MAX = 70;
+    const ROSTER_501 = ["張大程", "張彥翰", "郜宇顓", "詹杰叡", "賴寬典", "李睿洋", "方廷睿", "曾程宥", "黃子晨", "陳宣赫", "廖志穎",
+      "林宸頤", "吳尚埕", "許元禎", "周宥廷", "林妡柔", "呂宥穎", "吳佳萓", "梁永秀", "傅晨溱", "陳品璇"];
+    const $ = (id) => document.getElementById(id);
+    const sid = (seat) => "s" + String(seat).padStart(2, "0");
+    let kids = [];
+    const selected = new Set();
+    let busy = false;
+    let currentRec = null;
+
+    $("logo").innerHTML = cupSVG(MAX, "cup-logo");
+    document.querySelectorAll("[data-ic]").forEach((el) => (el.innerHTML = icon(el.dataset.ic)));
+
+    // 杯子：點數越少，飲料越少
+    function cupSVG(pts, cls = "cup-svg") {
+      const r = Math.max(0, Math.min(1, pts / MAX));
+      const top = 22, bottom = 92, h = (bottom - top) * r, y = bottom - h;
+      const tea = r >= 0.7 ? "#C98B5A" : r >= 0.4 ? "#E3A24F" : "#E07A5F";
+      return `<svg class="${cls}" viewBox="0 0 72 100" aria-hidden="true">
+        <defs><clipPath id="c${Math.random().toString(36).slice(2, 7)}"></clipPath></defs>
+        <rect x="40" y="2" width="7" height="40" rx="3.5" fill="#F7A3B5" transform="rotate(12 43 22)"/>
+        <path d="M10 20 H62 L56 94 Q55 98 51 98 H21 Q17 98 16 94 Z" fill="#FFFFFF" stroke="#E4D3C2" stroke-width="3"/>
+        <path d="M${10 + 6 * ((y - 20) / 78)} ${y} H${62 - 6 * ((y - 20) / 78)} L56 94 Q55 96 51 96 H21 Q17 96 16 94 Z" fill="${tea}" opacity="${r > 0 ? 1 : 0}"/>
+        ${r > 0.08 ? `<g fill="#3B2A22"><circle cx="24" cy="89" r="4"/><circle cx="34" cy="90" r="4"/><circle cx="44" cy="89" r="4"/><circle cx="29" cy="83" r="4"/><circle cx="39" cy="83" r="4"/><circle cx="49" cy="84" r="3.6"/></g>` : ""}
+        <rect x="6" y="14" width="60" height="9" rx="4.5" fill="#F7A3B5"/>
+      </svg>`;
+    }
+
+    /* ---------------- 資料層 ---------------- */
+    const DB = {};
+    async function initDB() {
+      const cfg = window.FIREBASE_CONFIG;
+      if (!cfg) throw new Error("讀不到 js/firebase-config.js，請確認檔案有上傳、格式正確。");
+      if (cfg.apiKey && cfg.projectId) {
+        const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+        const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("無法載入 Firebase")); document.head.appendChild(s); });
+        await load(FB + "firebase-app-compat.js");
+        await load(FB + "firebase-firestore-compat.js");
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+        const db = app.firestore();
+        const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const onErr = (e) => showFatal(/permission/i.test(e.message) ? "資料庫拒絕讀寫：請確認 Firestore 規則已發布。" : "連不上資料庫：" + e.message);
+        DB.watch = (cb) => db.collection("drinkPoints").onSnapshot((s) => cb(rows(s)), onErr);
+        DB.logsFor = async (seat) => rows(await db.collection("drinkLogs").where("seat", "==", seat).get()).sort((a, b) => b.ts - a.ts);
+        DB.recent = async (n) => rows(await db.collection("drinkLogs").orderBy("ts", "desc").limit(n).get());
+        DB.all = async () => rows(await db.collection("drinkLogs").get()).sort((a, b) => a.ts - b.ts);
+        DB.commit = async (ops) => {
+          const b = db.batch();
+          (ops.kids || []).forEach((k) => b.set(db.collection("drinkPoints").doc(k.id), k.data, { merge: true }));
+          (ops.logs || []).forEach((l) => b.set(db.collection("drinkLogs").doc(), l));
+          (ops.logUpdates || []).forEach((l) => b.update(db.collection("drinkLogs").doc(l.id), l.data));
+          await b.commit();
+        };
+      } else {
+        $("demoNote").hidden = false;
+        const KEY = "drinks-demo-v1";
+        let data; try { data = JSON.parse(localStorage.getItem(KEY)) || { kids: {}, logs: {} }; } catch (e) { data = { kids: {}, logs: {} }; }
+        const subs = new Set();
+        const kidsList = () => Object.entries(data.kids).map(([id, v]) => ({ id, ...v }));
+        const logs = () => Object.entries(data.logs).map(([id, v]) => ({ id, ...v }));
+        DB.watch = (cb) => { const f = () => cb(kidsList()); subs.add(f); f(); };
+        DB.logsFor = async (seat) => logs().filter((l) => l.seat === seat).sort((a, b) => b.ts - a.ts);
+        DB.recent = async (n) => logs().sort((a, b) => b.ts - a.ts).slice(0, n);
+        DB.all = async () => logs().sort((a, b) => a.ts - b.ts);
+        DB.commit = async (ops) => {
+          (ops.kids || []).forEach((k) => (data.kids[k.id] = { ...(data.kids[k.id] || {}), ...k.data }));
+          (ops.logs || []).forEach((l) => (data.logs[Math.random().toString(36).slice(2)] = l));
+          (ops.logUpdates || []).forEach((l) => (data.logs[l.id] = { ...data.logs[l.id], ...l.data }));
+          try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+          subs.forEach((f) => f());
+        };
+      }
+    }
+
+    /* ---------------- 學生畫面 ---------------- */
+    function level(p) { return p / MAX >= 0.7 ? "" : p / MAX >= 0.4 ? "mid" : "low"; }
+    function renderCups() {
+      $("cups").innerHTML = kids.length
+        ? kids.map((k) => `<button type="button" class="cup-btn ${level(k.points)}" data-id="${k.id}">
+            ${cupSVG(k.points)}
+            <span class="cup-name">${esc(k.name)}</span>
+            <span class="cup-seat">${k.seat} 號</span>
+            <span class="cup-pts">${fmt(k.points)}<small>點</small></span>
+          </button>`).join("")
+        : `<p class="empty">還沒有名單，請老師按下方「老師管理點數」建立名單。</p>`;
+    }
+    $("cups").addEventListener("click", (e) => {
+      const b = e.target.closest(".cup-btn");
+      if (b) openRec(kids.find((k) => k.id === b.dataset.id));
+    });
+    async function openRec(k) {
+      currentRec = k;
+      $("recCup").innerHTML = cupSVG(k.points);
+      $("recName").textContent = `${k.seat} 號 ${k.name}`;
+      $("recPts").textContent = fmt(k.points);
+      $("recList").innerHTML = `<li class="empty">讀取中…</li>`;
+      $("recDialog").showModal();
+      const logs = (await DB.logsFor(k.seat)).filter((l) => !l.undone);
+      $("recList").innerHTML = logs.length
+        ? logs.map((l) => entryHTML(l)).join("")
+        : `<li class="empty">沒有任何扣點紀錄，太棒了！</li>`;
+    }
+    function entryHTML(l, withName = false) {
+      const up = l.amount >= 0;
+      return `<li class="entry ${up ? "up" : "down"} ${l.undone ? "undone-e" : ""}">
+        <span class="en-ic">${icon(up ? "plus" : "minus")}</span>
+        <span class="en-main"><span class="en-reason">${withName ? esc(l.name) + "・" : ""}${esc(l.reason)}${l.undone ? "（已復原）" : ""}</span><span class="en-date">${dateTimeStr(l.ts)}</span></span>
+        <span class="en-amt">${up ? "+" : "−"}${fmt(Math.abs(l.amount))}</span>
+        <span class="en-bal">剩 ${fmt(l.pointsAfter)}</span>
+      </li>`;
+    }
+    $("recClose").onclick = () => { $("recDialog").close(); currentRec = null; };
+
+    /* ---------------- 教師 ---------------- */
+    $("tOpenBtn").onclick = () => {
+      if (sessionStorage.getItem("crocbank-teacher") === "ok") return enterTeacher();
+      $("tOpen").hidden = true; $("tLock").hidden = false; $("tPwd").focus();
+    };
+    $("tLock").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (normDigits($("tPwd").value) === TEACHER_PASSWORD) {
+        sessionStorage.setItem("crocbank-teacher", "ok");
+        enterTeacher();
+      } else { $("tPwdErr").textContent = "密碼不對，請再輸入一次"; $("tPwd").value = ""; }
+    });
+    function enterTeacher() {
+      $("tOpen").hidden = true; $("tLock").hidden = true; $("tApp").hidden = false;
+      renderPick(); renderLog();
+      $("teacherZone").scrollIntoView({ behavior: "smooth" });
+    }
+    $("tLogout").onclick = () => {
+      sessionStorage.removeItem("crocbank-teacher");
+      $("tApp").hidden = true; $("tOpen").hidden = false; selected.clear();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function renderPick() {
+      if ($("tApp").hidden) return;
+      $("pickGrid").innerHTML = kids.length ? kids.map((k) => `
+        <button type="button" class="pick ${selected.has(k.id) ? "on" : ""}" data-id="${k.id}" aria-pressed="${selected.has(k.id)}">
+          <span class="pk-seat">${k.seat}</span><span class="pk-name">${esc(k.name)}</span>
+          <span class="pk-bal">${fmt(k.points)} 點</span><span class="pk-check" aria-hidden="true"></span>
+        </button>`).join("") : `<p class="empty">請先按右下方「建立 501 名單」。</p>`;
+      $("selCount").textContent = `已選 ${selected.size} 人`;
+    }
+    $("pickGrid").addEventListener("click", (e) => {
+      const b = e.target.closest(".pick"); if (!b) return;
+      selected.has(b.dataset.id) ? selected.delete(b.dataset.id) : selected.add(b.dataset.id);
+      renderPick();
+    });
+    $("selAll").onclick = () => { kids.forEach((k) => selected.add(k.id)); renderPick(); };
+    $("selNone").onclick = () => { selected.clear(); renderPick(); };
+    const picked = () => { const l = kids.filter((k) => selected.has(k.id)); if (!l.length) toast("請先點選學生", "err"); return l; };
+
+    async function apply(list, delta, reason) {
+      if (busy) return;
+      const batchId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const ts = Date.now();
+      const ops = { kids: [], logs: [] };
+      const skipped = [];
+      list.forEach((k) => {
+        const after = Math.max(0, Math.min(MAX, round2(k.points + delta)));
+        const real = round2(after - k.points);
+        if (real === 0) { skipped.push(k.name); return; }
+        ops.kids.push({ id: k.id, data: { points: after } });
+        ops.logs.push({ seat: k.seat, name: k.name, amount: real, reason, pointsAfter: after, ts, batchId, undone: false });
+      });
+      if (!ops.logs.length) return toast(delta > 0 ? "選到的同學都已經是 70 點了" : "選到的同學都已經是 0 點了", "err");
+      busy = true;
+      try {
+        await DB.commit(ops);
+        let msg = `${ops.logs.length} 人${delta > 0 ? "加" : "扣"}點：${reason}`;
+        if (skipped.length) msg += `（${skipped.join("、")} 已${delta > 0 ? "滿 70" : "是 0"}，沒有變動）`;
+        toast(msg);
+        selected.clear(); renderPick(); renderLog();
+        return true;
+      } catch (err) { alert("儲存失敗：" + err.message); }
+      finally { busy = false; }
+    }
+
+    document.querySelectorAll(".q-btn").forEach((b) => b.addEventListener("click", () => {
+      const list = picked(); if (!list.length) return;
+      if (b.dataset.pair && list.length < 2 && !confirm("規則 3 是兩個人一起扣，目前只選了 1 人。還是要扣嗎？")) return;
+      apply(list, -Number(b.dataset.n), b.dataset.reason);
+    }));
+    $("customMinus").onclick = () => {
+      const list = picked(); if (!list.length) return;
+      const n = Number($("customMinusN").value), reason = $("customMinusReason").value.trim();
+      if (!reason || !(n > 0)) return toast("請填寫理由和點數", "err");
+      apply(list, -n, reason).then((ok) => { if (ok) { $("customMinusN").value = ""; $("customMinusReason").value = ""; } });
+    };
+    let rewardN = 0;
+    $("rewardChips").addEventListener("click", (e) => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      rewardN = Number(c.dataset.n); $("rewardN").value = rewardN;
+      document.querySelectorAll("#rewardChips .chip").forEach((x) => x.classList.toggle("on", x === c));
+    });
+    $("rewardN").addEventListener("input", () => document.querySelectorAll("#rewardChips .chip").forEach((x) => x.classList.toggle("on", Number(x.dataset.n) === Number($("rewardN").value))));
+    $("rewardBtn").onclick = () => {
+      const list = picked(); if (!list.length) return;
+      const n = Number($("rewardN").value), reason = $("rewardReason").value.trim() || "獎勵";
+      if (!(n > 0)) return toast("請選擇或輸入加幾點", "err");
+      apply(list, n, `獎勵：${reason}`).then((ok) => { if (ok) { $("rewardN").value = ""; $("rewardReason").value = ""; document.querySelectorAll("#rewardChips .chip").forEach((x) => x.classList.remove("on")); } });
+    };
+
+    async function renderLog() {
+      if ($("tApp").hidden) return;
+      const logs = await DB.recent(80);
+      $("tLog").innerHTML = logs.length ? logs.map((l) => entryHTML(l, true)).join("") : `<li class="empty">還沒有紀錄</li>`;
+    }
+    $("undoBtn").onclick = async () => {
+      const logs = await DB.recent(200);
+      const last = logs.find((l) => !l.undone);
+      if (!last) return toast("沒有可以復原的紀錄", "err");
+      const group = logs.filter((l) => l.batchId === last.batchId && !l.undone);
+      if (!confirm(`要復原這筆嗎？\n${group.map((l) => l.name).join("、")}：${last.reason} ${last.amount > 0 ? "+" : ""}${fmt(last.amount)}`)) return;
+      const ops = { kids: [], logUpdates: [] };
+      group.forEach((l) => {
+        const k = kids.find((x) => x.seat === l.seat);
+        if (k) ops.kids.push({ id: k.id, data: { points: Math.max(0, Math.min(MAX, round2(k.points - l.amount))) } });
+        ops.logUpdates.push({ id: l.id, data: { undone: true } });
+      });
+      await DB.commit(ops); toast("已復原"); renderLog();
+    };
+    $("exportBtn").onclick = async () => {
+      const all = await DB.all();
+      const rows = [["座號", "姓名", "目前點數"], ...kids.map((k) => [k.seat, k.name, k.points]), [], ["時間", "座號", "姓名", "理由", "點數", "剩下", "已復原"],
+        ...all.map((l) => [new Date(l.ts).toLocaleString("zh-TW"), l.seat, l.name, l.reason, l.amount, l.pointsAfter, l.undone ? "是" : ""])];
+      const csv = "﻿" + rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = `501飲料點數_${todayStr()}.csv`; a.click();
+    };
+    $("seedBtn").onclick = async () => {
+      const missing = ROSTER_501.map((name, i) => ({ seat: i + 1, name })).filter((r) => !kids.some((k) => k.seat === r.seat));
+      if (!missing.length) return toast("名單已經建立好了");
+      if (!confirm(`要建立 ${missing.length} 位同學，每人 70 點嗎？`)) return;
+      await DB.commit({ kids: missing.map((r) => ({ id: sid(r.seat), data: { seat: r.seat, name: r.name, points: MAX } })) });
+      toast(`已建立 ${missing.length} 位同學`);
+    };
+    $("resetBtn").onclick = async () => {
+      if (!confirm("確定要把全班重設為 70 點嗎？（舊紀錄會保留，可先匯出備份）")) return;
+      if (!confirm("再確認一次：全部 21 人都回到 70 點？")) return;
+      const ts = Date.now(), batchId = "reset" + ts.toString(36);
+      const changed = kids.filter((k) => k.points !== MAX);
+      await DB.commit({ kids: kids.map((k) => ({ id: k.id, data: { points: MAX } })),
+        logs: changed.map((k) => ({ seat: k.seat, name: k.name, amount: round2(MAX - k.points), reason: "重新開始，回到 70 點", pointsAfter: MAX, ts, batchId, undone: false })) });
+      toast("已全部重設為 70 點"); renderLog();
+    };
+
+    initDB().then(() => {
+      DB.watch((list) => {
+        kids = list.sort((a, b) => a.seat - b.seat);
+        renderCups(); renderPick();
+        if (currentRec && $("recDialog").open) {
+          const k = kids.find((x) => x.id === currentRec.id);
+          if (k) { $("recPts").textContent = fmt(k.points); $("recCup").innerHTML = cupSVG(k.points); }
+        }
+      });
+      if (sessionStorage.getItem("crocbank-teacher") === "ok" && location.hash === "#teacher") enterTeacher();
+    }).catch((e) => { showFatal(e.message); $("cups").innerHTML = ""; });
+  })();
+  </script>
+</body>
+</html>
