@@ -28,6 +28,10 @@
     .rules h1 { font-family: var(--hand); font-size: clamp(34px, 5.4vw, 52px); margin: 6px 0 4px; line-height: 1.15; color: var(--tea-deep); }
     .rules .lead { margin: 0 0 18px; color: var(--ink-2); font-size: 18px; }
     .rules .lead b { color: var(--tea-deep); font-family: var(--num); font-size: 22px; }
+    .drink-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: -6px 0 18px; }
+    .dl-item { display: flex; align-items: center; gap: 6px; padding: 6px 14px 6px 8px; border-radius: 999px; background: var(--milk); font-weight: 700; font-size: 15px; }
+    .dl-item svg { width: 28px; height: 38px; }
+    .dl-item small { color: var(--ink-2); font-weight: 500; }
     .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
     .rule { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 22px; background: var(--milk); }
     .rule-no { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--tea-soft); color: var(--tea-deep); font-family: var(--num); font-weight: 800; font-size: 22px; }
@@ -50,6 +54,8 @@
     .cup-seat { font-size: 13px; color: var(--ink-2); }
     .cup-pts { font-family: var(--num); font-weight: 800; font-size: 30px; line-height: 1; color: var(--tea-deep); }
     .cup-pts small { font-family: var(--body); font-size: 13px; color: var(--ink-2); font-weight: 500; margin-left: 2px; }
+    .cup-kind { font-size: 13px; font-weight: 700; color: var(--tea-deep); background: var(--tea-soft); padding: 1px 10px; border-radius: 999px; margin-top: 4px; }
+    .cup-btn.low .cup-kind { background: var(--red-soft); color: #8E2A20; }
     .cup-btn.mid .cup-pts { color: #C27A00; }
     .cup-btn.low .cup-pts { color: var(--red); }
 
@@ -100,7 +106,8 @@
   <main class="wrap">
     <section class="rules" aria-labelledby="rulesTitle">
       <h1 id="rulesTitle">飲料點數規則</h1>
-      <p class="lead">每個人一開始都有 <b>70</b> 點，最多也是 70 點。</p>
+      <p class="lead">每個人一開始都有 <b>70</b> 點，最多也是 70 點。點數越少，你的飲料就越陽春：</p>
+      <div class="drink-legend" id="drinkLegend"></div>
       <ol class="rule-list">
         <li class="rule"><span class="rule-no">1</span><span class="rule-text">罵人<small>包含髒話及不好聽的話</small></span><span class="rule-pts">−1<small>點</small></span></li>
         <li class="rule"><span class="rule-no">2</span><span class="rule-text">打人</span><span class="rule-pts">−2<small>點</small></span></li>
@@ -202,7 +209,7 @@
       <div class="close-row"><button type="button" class="back-btn" id="recClose">關閉</button></div>
       <div class="rec-head">
         <span id="recCup"></span>
-        <div><p class="rec-name" id="recName"></p><p class="rec-pts"><span id="recPts">0</span><small>點</small></p></div>
+        <div><p class="rec-name" id="recName"></p><p class="rec-pts"><span id="recPts">0</span><small>點</small></p><p class="cup-kind" id="recKind" style="display:inline-block"></p></div>
       </div>
       <ol class="entries" id="recList"></ol>
     </div>
@@ -222,23 +229,58 @@
     let busy = false;
     let currentRec = null;
 
-    $("logo").innerHTML = cupSVG(MAX, "cup-logo");
     document.querySelectorAll("[data-ic]").forEach((el) => (el.innerHTML = icon(el.dataset.ic)));
 
-    // 杯子：點數越少，飲料越少
+    // 飲料會隨點數改變：51～70 珍珠奶茶、31～50 奶茶、16～30 手搖紅茶、1～15 麥香奶茶、0 白開水
+    const TIERS = [
+      { min: 51, max: 70, name: "珍珠奶茶" },
+      { min: 31, max: 50, name: "奶茶" },
+      { min: 16, max: 30, name: "手搖紅茶" },
+      { min: 1, max: 15, name: "麥香奶茶" },
+      { min: 0, max: 0, name: "白開水" },
+    ];
+    const tierOf = (pts) => TIERS.find((t) => pts >= t.min) || TIERS[TIERS.length - 1];
+    const drinkName = (pts) => tierOf(pts).name;
+
     function cupSVG(pts, cls = "cup-svg") {
-      const r = Math.max(0, Math.min(1, pts / MAX));
-      const top = 22, bottom = 92, h = (bottom - top) * r, y = bottom - h;
-      const tea = r >= 0.7 ? "#C98B5A" : r >= 0.4 ? "#E3A24F" : "#E07A5F";
-      return `<svg class="${cls}" viewBox="0 0 72 100" aria-hidden="true">
-        <defs><clipPath id="c${Math.random().toString(36).slice(2, 7)}"></clipPath></defs>
-        <rect x="40" y="2" width="7" height="40" rx="3.5" fill="#F7A3B5" transform="rotate(12 43 22)"/>
-        <path d="M10 20 H62 L56 94 Q55 98 51 98 H21 Q17 98 16 94 Z" fill="#FFFFFF" stroke="#E4D3C2" stroke-width="3"/>
-        <path d="M${10 + 6 * ((y - 20) / 78)} ${y} H${62 - 6 * ((y - 20) / 78)} L56 94 Q55 96 51 96 H21 Q17 96 16 94 Z" fill="${tea}" opacity="${r > 0 ? 1 : 0}"/>
-        ${r > 0.08 ? `<g fill="#3B2A22"><circle cx="24" cy="89" r="4"/><circle cx="34" cy="90" r="4"/><circle cx="44" cy="89" r="4"/><circle cx="29" cy="83" r="4"/><circle cx="39" cy="83" r="4"/><circle cx="49" cy="84" r="3.6"/></g>` : ""}
-        <rect x="6" y="14" width="60" height="9" rx="4.5" fill="#F7A3B5"/>
+      const t = tierOf(pts);
+      if (t.name === "麥香奶茶") return cartonSVG(cls);
+      // 同一種飲料內，點數越少杯子越空
+      const f = t.max === t.min ? 0.8 : 0.45 + 0.5 * (Math.min(pts, t.max) - t.min) / (t.max - t.min);
+      const top = 22, bottom = 94, y = bottom - (bottom - top) * f;
+      const x1 = 10 + 6 * ((y - 20) / 78), x2 = 62 - 6 * ((y - 20) / 78);
+      const liquid = { "珍珠奶茶": "#C98B5A", "奶茶": "#D9A77A", "手搖紅茶": "#B4501F", "白開水": "#CFEAF8" }[t.name];
+      const straw = t.name === "白開水" ? "" : `<rect x="40" y="2" width="7" height="40" rx="3.5" fill="#F7A3B5" transform="rotate(12 43 22)"/>`;
+      let extra = "";
+      if (t.name === "珍珠奶茶") extra = `<g fill="#3B2A22"><circle cx="24" cy="89" r="4"/><circle cx="34" cy="90" r="4"/><circle cx="44" cy="89" r="4"/><circle cx="29" cy="83" r="4"/><circle cx="39" cy="83" r="4"/><circle cx="49" cy="84" r="3.6"/></g>`;
+      if (t.name === "手搖紅茶") extra = `<g fill="#FFFFFF" opacity=".55"><rect x="20" y="${y + 4}" width="11" height="11" rx="2.5" transform="rotate(-12 25 ${y + 9})"/><rect x="36" y="${y + 8}" width="11" height="11" rx="2.5" transform="rotate(10 41 ${y + 13})"/></g>`;
+      if (t.name === "白開水") extra = `<g fill="#FFFFFF" opacity=".9"><circle cx="28" cy="78" r="2.2"/><circle cx="40" cy="66" r="1.6"/><circle cx="46" cy="82" r="2"/></g><path d="M20 30 L24 86" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+      const lid = t.name === "白開水" ? "" : `<rect x="6" y="14" width="60" height="9" rx="4.5" fill="#F7A3B5"/>`;
+      const cupStroke = t.name === "白開水" ? "#A9D3EC" : "#E4D3C2";
+      return `<svg class="${cls}" viewBox="0 0 72 100" role="img" aria-label="${t.name}">
+        ${straw}
+        <path d="M10 20 H62 L56 94 Q55 98 51 98 H21 Q17 98 16 94 Z" fill="#FFFFFF" stroke="${cupStroke}" stroke-width="3"/>
+        <path d="M${x1} ${y} H${x2} L56 94 Q55 96 51 96 H21 Q17 96 16 94 Z" fill="${liquid}"/>
+        ${extra}
+        ${lid}
       </svg>`;
     }
+    // 鋁箔包奶茶（一般紙盒造型）
+    function cartonSVG(cls) {
+      return `<svg class="${cls}" viewBox="0 0 72 100" role="img" aria-label="麥香奶茶">
+        <rect x="44" y="2" width="5" height="30" rx="2.5" fill="#FFFFFF" stroke="#D8C7B4" stroke-width="1.5" transform="rotate(14 46 17)"/>
+        <path d="M16 30 L24 20 H56 L56 30 Z" fill="#E9D8C0" stroke="#B98A5A" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="16" y="30" width="40" height="66" rx="3" fill="#F3E4CC" stroke="#B98A5A" stroke-width="2.5"/>
+        <path d="M56 30 L62 24 V90 L56 96" fill="#D9BF9C" stroke="#B98A5A" stroke-width="2.5" stroke-linejoin="round"/>
+        <rect x="16" y="56" width="40" height="22" fill="#8C5A35"/>
+        <text x="36" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF4E2" font-family="Noto Sans TC, sans-serif">奶茶</text>
+        <circle cx="36" cy="44" r="6" fill="#C98B5A"/>
+        <path d="M30 88 H42" stroke="#B98A5A" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    $("logo").innerHTML = cupSVG(MAX, "cup-logo");
+    $("drinkLegend").innerHTML = TIERS.map((t) => `<span class="dl-item">${cupSVG(t.max, "")}${t.name}<small>${t.min === t.max ? t.min + " 點" : t.min + "～" + t.max + " 點"}</small></span>`).join("");
 
     /* ---------------- 資料層 ---------------- */
     const DB = {};
@@ -287,7 +329,7 @@
     }
 
     /* ---------------- 學生畫面 ---------------- */
-    function level(p) { return p / MAX >= 0.7 ? "" : p / MAX >= 0.4 ? "mid" : "low"; }
+    function level(p) { return p > 50 ? "" : p > 15 ? "mid" : "low"; }
     function renderCups() {
       $("cups").innerHTML = kids.length
         ? kids.map((k) => `<button type="button" class="cup-btn ${level(k.points)}" data-id="${k.id}">
@@ -295,6 +337,7 @@
             <span class="cup-name">${esc(k.name)}</span>
             <span class="cup-seat">${k.seat} 號</span>
             <span class="cup-pts">${fmt(k.points)}<small>點</small></span>
+            <span class="cup-kind">${drinkName(k.points)}</span>
           </button>`).join("")
         : `<p class="empty">還沒有名單，請老師按下方「老師管理點數」建立名單。</p>`;
     }
@@ -307,6 +350,7 @@
       $("recCup").innerHTML = cupSVG(k.points);
       $("recName").textContent = `${k.seat} 號 ${k.name}`;
       $("recPts").textContent = fmt(k.points);
+      $("recKind").textContent = drinkName(k.points);
       $("recList").innerHTML = `<li class="empty">讀取中…</li>`;
       $("recDialog").showModal();
       const logs = (await DB.logsFor(k.seat)).filter((l) => !l.undone);
@@ -468,7 +512,7 @@
         renderCups(); renderPick();
         if (currentRec && $("recDialog").open) {
           const k = kids.find((x) => x.id === currentRec.id);
-          if (k) { $("recPts").textContent = fmt(k.points); $("recCup").innerHTML = cupSVG(k.points); }
+          if (k) { $("recPts").textContent = fmt(k.points); $("recKind").textContent = drinkName(k.points); $("recCup").innerHTML = cupSVG(k.points); }
         }
       });
       if (sessionStorage.getItem("crocbank-teacher") === "ok" && location.hash === "#teacher") enterTeacher();
